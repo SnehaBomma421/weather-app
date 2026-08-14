@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #020617; /* Slate 950 */
+  --foreground: #f8fafc; /* Slate 50 */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Custom Webkit scrollbar for scrollable widgets like hourly cards */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* --- Weather Animation Keyframes --- */
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes rain {
+  0% { transform: translateY(-150px) rotate(12deg); }
+  100% { transform: translateY(105vh) rotate(12deg); }
+}
+
+@keyframes snow {
+  0% { transform: translateY(-20px) translateX(0) rotate(0deg); }
+  50% { transform: translateY(50vh) translateX(25px) rotate(180deg); }
+  100% { transform: translateY(105vh) translateX(-25px) rotate(360deg); }
+}
+
+@keyframes lightning-flash {
+  0%, 93%, 95%, 97%, 100% { opacity: 0; }
+  94% { opacity: 1; }
+  96% { opacity: 0.7; }
+}
+
+@keyframes drift-clouds {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100vw); }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.25; }
+  50% { transform: scale(1.15) translate(20px, -20px); opacity: 0.45; }
+}
+
+/* --- Animation Classes --- */
+
+.animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.animate-rain {
+  animation: rain 0.8s linear infinite;
+}
+
+.animate-snow {
+  animation: snow 5s linear infinite;
+}
+
+.animate-lightning-flash {
+  animation: lightning-flash 8s ease-in-out infinite;
+}
+
+.animate-drift-clouds-slow {
+  animation: drift-clouds 180s linear infinite;
+}
+
+.animate-drift-clouds-fast {
+  animation: drift-clouds 110s linear infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 16s ease-in-out infinite;
+}
+
+.animate-drift-slow {
+  animation: drift-clouds 240s linear infinite;
+}
+
+.animate-drift-fast {
+  animation: drift-clouds 140s linear infinite;
 }
