@@ -40,57 +40,76 @@ export default function WeatherComparison({ data }: WeatherComparisonProps) {
 
   const currentIsoString = data.current.time; // e.g. "2026-08-13T20:00"
   
-  useEffect(() => {
-    const fetchFiveYearComparison = async () => {
-      setIsLoading(true);
-      setError(null);
-      
-      try {
-        const currentDate = new Date(currentIsoString);
-        const month = String(currentDate.getMonth() + 1).padStart(2, "0");
-        const day = String(currentDate.getDate()).padStart(2, "0");
-        const currentYear = currentDate.getFullYear();
+ useEffect(() => {
+  let cancelled = false;
 
-        // Build list of promises for the last 5 years
-        const promises = Array.from({ length: 5 }).map(async (_, index) => {
-          const targetYear = currentYear - (index + 1);
-          const dateStr = `${targetYear}-${month}-${day}`;
-          
-          try {
-            const result = await fetchHistoricalData(
-              data.latitude,
-              data.longitude,
-              dateStr,
-              dateStr
-            );
-            if (result && result.length > 0) {
-              return {
-                year: String(targetYear),
-                tempMax: convertTemp(result[0].tempMax, tempUnit),
-                tempMin: convertTemp(result[0].tempMin, tempUnit),
-              };
-            }
-          } catch (e) {
-            console.error(`Failed to fetch comparison for ${dateStr}`, e);
+  const fetchFiveYearComparison = async () => {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const currentDate = new Date(currentIsoString);
+      const month = String(currentDate.getMonth() + 1).padStart(2, "0");
+      const day = String(currentDate.getDate()).padStart(2, "0");
+      const currentYear = currentDate.getFullYear();
+
+      const validResults: YearComparisonItem[] = [];
+
+      // Fetch one year at a time to avoid API 429 errors
+      for (let index = 0; index < 5; index++) {
+        if (cancelled) return;
+
+        const targetYear = currentYear - (index + 1);
+        const dateStr = `${targetYear}-${month}-${day}`;
+
+        try {
+          const result = await fetchHistoricalData(
+            data.latitude,
+            data.longitude,
+            dateStr,
+            dateStr
+          );
+
+          if (result && result.length > 0) {
+            validResults.push({
+              year: String(targetYear),
+              tempMax: convertTemp(result[0].tempMax, tempUnit),
+              tempMin: convertTemp(result[0].tempMin, tempUnit),
+            });
           }
-          return null;
-        });
+        } catch (e) {
+          console.error(
+            `Failed to fetch comparison for ${dateStr}`,
+            e
+          );
+        }
 
-        const resolved = await Promise.all(promises);
-        const validResults = resolved.filter((item): item is YearComparisonItem => item !== null);
-        
-        // Reverse to show chronologically (oldest to newest)
+        // Small gap between requests
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+
+      if (!cancelled) {
         setComparisonList(validResults.reverse());
-      } catch (err) {
-        console.error(err);
+      }
+    } catch (err) {
+      console.error(err);
+
+      if (!cancelled) {
         setError("Unable to compile historical comparison logs.");
-      } finally {
+      }
+    } finally {
+      if (!cancelled) {
         setIsLoading(false);
       }
-    };
+    }
+  };
 
-    fetchFiveYearComparison();
-  }, [data.latitude, data.longitude, currentIsoString, tempUnit]);
+  fetchFiveYearComparison();
+
+  return () => {
+    cancelled = true;
+  };
+}, [data.latitude, data.longitude, currentIsoString, tempUnit]);
 
   // Combine today's forecast with the list for comparison chart
   const todayForecast = data.daily[0];

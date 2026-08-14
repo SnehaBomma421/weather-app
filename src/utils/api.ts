@@ -273,7 +273,12 @@ export async function fetchHistoricalData(
   url.searchParams.append("timezone", "auto");
 
   const res = await fetch(url.toString());
-  if (!res.ok) throw new Error("Failed to fetch historical weather data");
+
+if (!res.ok) {
+  const error = await res.text();
+  console.error("Historical API error:", res.status, error);
+  throw new Error(`Historical weather API failed: ${res.status}`);
+}
   const data = await res.json();
 
   const daily = data.daily || {};

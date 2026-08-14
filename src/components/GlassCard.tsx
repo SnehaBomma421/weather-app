@@ -18,7 +18,7 @@ export default function GlassCard({
   const hoverStyles = animateHover
     ? {
         whileHover: { y: -4, scale: 1.01, boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.15), 0 8px 10px -6px rgb(0 0 0 / 0.15)" },
-        transition: { type: "spring", stiffness: 300, damping: 20 },
+        transition: { type: "spring" as const, stiffness: 300, damping: 20 },
       }
     : {};
 
